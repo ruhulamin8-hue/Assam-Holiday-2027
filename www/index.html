@@ -322,7 +322,7 @@ function bindC(){if(tab!=="counter")return;const q=s=>document.querySelector(s),
  document.querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>{C=C.filter(c=>c.id!==b.dataset.cx);saveC();show()})}
 function nid(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)%2000000000+1}
 async function syncAlarms(){
- const L=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;if(!L)return;
+ const C0=window.Capacitor,L=C0&&((C0.Plugins&&C0.Plugins.LocalNotifications)||(C0.isNativePlatform&&C0.isNativePlatform()&&C0.registerPlugin&&C0.registerPlugin("LocalNotifications")));if(!L)return;
  try{
   let p=await L.checkPermissions();if(p.display!=="granted")p=await L.requestPermissions();if(p.display!=="granted")return;
   try{await L.createChannel({id:"alarm",name:"Reminders and alarms",description:"Reminder and counter alerts",importance:5,visibility:1,vibration:true,lights:true})}catch(e){}
@@ -352,12 +352,12 @@ document.getElementById("tg").onclick=()=>theme(document.documentElement.dataset
   ov.innerHTML='<div role="dialog" aria-label="Close app" style="background:var(--card);color:var(--ink);border-radius:16px;padding:20px;max-width:320px;width:100%;text-align:center"><h3 style="font:600 18px Fraunces,Georgia,serif;margin-bottom:6px">Close the app?</h3><p class="sub" style="margin-bottom:14px">You shook your phone.</p><div style="display:flex;gap:10px"><button class="btn g" id="sc" style="flex:1">Cancel</button><button class="btn" id="sy" style="flex:1">Close</button></div></div>';
   document.body.appendChild(ov);
   ov.querySelector("#sc").onclick=()=>{ov.remove();ov=null};
-  ov.querySelector("#sy").onclick=()=>{try{const C=window.Capacitor;if(C&&C.Plugins&&C.Plugins.App){C.Plugins.App.exitApp();return}}catch(e){}window.close();ov.remove();ov=null;toast("Please close the app from your phone’s recent apps.")}}
- function onM(e){const a=e.accelerationIncludingGravity;if(!a)return;const m=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2),t=Date.now(),d=Math.abs(m-lastMag);lastMag=m;if(d>14&&t-last>150){last=t;hits=hits.filter(h=>t-h<1200);hits.push(t);if(hits.length>=3){hits=[];ask()}}}
+  ov.querySelector("#sy").onclick=()=>{try{const C=window.Capacitor,A=C&&((C.Plugins&&C.Plugins.App)||(C.registerPlugin&&C.registerPlugin("App")));if(A&&A.exitApp){Promise.resolve(A.exitApp()).catch(()=>{});return}}catch(e){}try{if(navigator.app&&navigator.app.exitApp){navigator.app.exitApp();return}}catch(e){}window.close();ov.remove();ov=null;toast("Please close the app from your phone’s recent apps.")}}
+ function onM(e){const a=e.accelerationIncludingGravity;if(!a)return;const m=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2),t=Date.now(),d=Math.abs(m-lastMag);lastMag=m;if(d>8&&t-last>80){last=t;hits=hits.filter(h=>t-h<1500);hits.push(t);if(hits.length>=3){hits=[];ask()}}}
  try{window.addEventListener("devicemotion",onM)}catch(e){}
  document.addEventListener("click",()=>{if(asked)return;asked=true;try{if(typeof DeviceMotionEvent!=="undefined"&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch(e){}},{once:true});
 })();
-show();tick();setInterval(tick,15000);syncAlarms();try{window.Capacitor.Plugins.App.addListener("resume",syncAlarms)}catch(e){}
+show();tick();setInterval(tick,15000);syncAlarms();try{(window.Capacitor.Plugins.App||window.Capacitor.registerPlugin("App")).addListener("resume",syncAlarms)}catch(e){}
 </script>
 </body>
 </html>
