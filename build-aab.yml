@@ -21,7 +21,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       - uses: actions/setup-java@v4
         with:
@@ -40,6 +40,36 @@ jobs:
       - name: Add notification and alarm permissions
         run: |
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n</manifest>#' android/app/src/main/AndroidManifest.xml
+
+      - name: Add native close bridge
+        run: |
+          D=android/app/src/main/java/com/emsdigitallab/assamholidays2027
+          mkdir -p "$D"
+          cat > "$D/MainActivity.java" <<'JAVA'
+          package com.emsdigitallab.assamholidays2027;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              public static class ExitBridge {
+                  private final Activity activity;
+                  public ExitBridge(Activity a) { activity = a; }
+                  @JavascriptInterface
+                  public void exit() {
+                      activity.runOnUiThread(() -> activity.finishAndRemoveTask());
+                  }
+              }
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getBridge().getWebView().addJavascriptInterface(new ExitBridge(this), "NativeExit");
+              }
+          }
+          JAVA
 
       - name: Set version (name from version.txt, code from run number)
         run: |
