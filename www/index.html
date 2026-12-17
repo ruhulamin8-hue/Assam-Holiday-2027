@@ -348,12 +348,14 @@ theme(st||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
 document.getElementById("tg").onclick=()=>theme(document.documentElement.dataset.theme==="dark"?"light":"dark",true);
 (function(){
  let ov=null,last=0,hits=[],lastMag=0,asked=false;
+ const T0=Date.now();
+ function quit(){try{if(window.NativeExit){window.NativeExit.exit();return}}catch(e){}try{const C=window.Capacitor,A=C&&((C.Plugins&&C.Plugins.App)||(C.registerPlugin&&C.registerPlugin("App")));if(A&&A.exitApp){Promise.resolve(A.exitApp()).catch(()=>{try{navigator.app.exitApp()}catch(e){}window.close()});return}}catch(e){}try{if(navigator.app&&navigator.app.exitApp){navigator.app.exitApp();return}}catch(e){}window.close()}
  function ask(){if(ov)return;ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px";
   ov.innerHTML='<div role="dialog" aria-label="Close app" style="background:var(--card);color:var(--ink);border-radius:16px;padding:20px;max-width:320px;width:100%;text-align:center"><h3 style="font:600 18px Fraunces,Georgia,serif;margin-bottom:6px">Close the app?</h3><p class="sub" style="margin-bottom:14px">You shook your phone.</p><div style="display:flex;gap:10px"><button class="btn g" id="sc" style="flex:1">Cancel</button><button class="btn" id="sy" style="flex:1">Close</button></div></div>';
   document.body.appendChild(ov);
   ov.querySelector("#sc").onclick=()=>{ov.remove();ov=null};
   ov.querySelector("#sy").onclick=()=>{try{const C=window.Capacitor,A=C&&((C.Plugins&&C.Plugins.App)||(C.registerPlugin&&C.registerPlugin("App")));if(A&&A.exitApp){Promise.resolve(A.exitApp()).catch(()=>{});return}}catch(e){}try{if(navigator.app&&navigator.app.exitApp){navigator.app.exitApp();return}}catch(e){}window.close();ov.remove();ov=null;toast("Please close the app from your phone’s recent apps.")}}
- function onM(e){const a=e.accelerationIncludingGravity;if(!a)return;const m=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2),t=Date.now(),d=Math.abs(m-lastMag);lastMag=m;if(d>8&&t-last>80){last=t;hits=hits.filter(h=>t-h<1500);hits.push(t);if(hits.length>=3){hits=[];ask()}}}
+ function onM(e){const a=e.accelerationIncludingGravity;if(!a)return;const m=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2),t=Date.now(),d=Math.abs(m-lastMag);lastMag=m;if(d>7&&t-last>80&&t-T0>2000){last=t;quit()}}
  try{window.addEventListener("devicemotion",onM)}catch(e){}
  document.addEventListener("click",()=>{if(asked)return;asked=true;try{if(typeof DeviceMotionEvent!=="undefined"&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch(e){}},{once:true});
 })();
